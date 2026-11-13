@@ -1,6 +1,8 @@
 # baseline.py
 # Baseline 3D dynamic programming solution for the longest common subsequence of three strings
 
+import argparse
+
 def baseline(A: str, B: str, C: str):
     n, m, p = len(A), len(B), len(C)
     T = [[[0 for k in range(p+1)] for j in range(m+1)] for i in range(n+1)]
@@ -16,3 +18,16 @@ def baseline(A: str, B: str, C: str):
                                      T[i][j][k-1])
     
     return T[n][m][p]
+
+if __name__ == '__main__':
+    ap = argparse.ArgumentParser()
+    ap.add_argument("word", type=str, nargs=3,
+                    metavar=('A', 'B', 'C'),
+                    help="3 strings to use for LCS")
+
+    args = ap.parse_args()
+
+    A, B, C = args.word
+    lcs = baseline(A, B, C)
+    print(f"{"Words:":<6} ({A}, {B}, {C})")
+    print(f"{"LCS:":<6} {lcs}")
