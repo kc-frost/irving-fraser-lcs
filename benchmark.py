@@ -1,0 +1,58 @@
+# benchmark.py
+# Tests CPU times of the baseline and threshold algorithms
+
+import time
+import argparse
+import baseline as b
+import threshold as t
+
+def benchmark(A: str, B: str, C: str):
+    n = len(A) # assumption: len(A) == len(B) == len(C)
+
+    # baseline testing
+    base_start = time.process_time()
+    b.baseline(A, B, C)
+    base_end = time.process_time()
+
+    # threshold testing
+    # setup
+    alphabet = set(A) | set(B) | set(C)
+    NB = t.build_occurrence_table(B, alphabet)
+    NC = t.build_occurrence_table(C, alphabet)
+
+    thresh_start = time.process_time()
+    t.threshold(A, NB, NC)
+    thresh_end = time.process_time()
+
+    return {'n': n, 'dp': base_end-base_start, 'threshold': thresh_end-thresh_start}
+
+
+def benchmark_average(alphabet_size, lcs, trials, n):
+    # generate three diff sets of strings with the same n here with lcs percentage 
+    A, B, C = "hello", "world", "here"
+
+    dp_avg = 0.0
+    thresh_avg = 0.0
+    for _ in range(trials):
+        results = benchmark(A, B, C)
+
+        dp_avg += results['dp']
+        thresh_avg += results['threshold']
+
+    print(f"{'String lengths':^40}")
+    print(f"{"Algorithm":<10} {n:>5}")
+    print("-" * 80)
+
+    print(f"{"DP":<10} {dp_avg:>10.6f}")
+    print(f"{"Threshold":<10} {thresh_avg:>10.6f}")
+
+if __name__ == '__main__':
+    ap = argparse.ArgumentParser()
+    ap.add_argument('--alphabet', type=int, default=26, help="Alphabet size")
+    ap.add_argument('--n', type=int, default=100, help="Length of the strings")
+    ap.add_argument('--lcs', type=int, help='LCS percentage between the strings')
+    ap.add_argument('--trials', type=int, default=3, help="How many sets to average")
+
+    args = ap.parse_args()
+
+    benchmark_average(args.alphabet, args.lcs, args.trials, args.n)
