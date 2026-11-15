@@ -21,7 +21,7 @@ def generate_strings(n, s, target_lcs, seed):
     insert_randomly(B, remaining_characters, alphabet, rng)
     insert_randomly(C, remaining_characters, alphabet, rng)
 
-    return (A, B, C)
+    return "".join(A), "".join(B), "".join(C)
 
 def insert_randomly(word, n, alphabet, rng: random.Random):
     for _ in range(n):
