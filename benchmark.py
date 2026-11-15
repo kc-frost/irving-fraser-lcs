@@ -48,10 +48,12 @@ def benchmark_average(alphabet_size, lcs, trials, n):
 
 if __name__ == '__main__':
     ap = argparse.ArgumentParser()
-    ap.add_argument('--alphabet', type=int, default=26, help="Alphabet size")
-    ap.add_argument('--n', type=int, default=100, help="Length of the strings")
+    ap.add_argument('-a', '--alphabet', type=int, default=26, help="Alphabet size")
+    ap.add_argument('-n', type=int, default=100, help="Length of the strings")
     ap.add_argument('--lcs', type=int, help='LCS percentage between the strings')
-    ap.add_argument('--trials', type=int, default=3, help="How many sets to average")
+    ap.add_argument('-t', '--trials', type=int, default=3, help="How many sets to average")
+    ap.add_argument('--w', '--num_words', help="Number of words to generate")
+    ap.add_argument('-s', '--seed', type=int, default=None, help="Provide seed for reproducible strings")
 
     args = ap.parse_args()
 
