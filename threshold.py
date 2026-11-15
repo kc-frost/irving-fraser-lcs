@@ -1,6 +1,8 @@
 # threshold.py
 # Python translation of irving and fraser's threshold algorithm
 
+import argparse
+
 def build_occurrence_table(S: str, alphabet):
     n = len(S)
 
@@ -93,3 +95,20 @@ def threshold(A: str, NB, NC):
     else:
         return m
 
+if __name__ == '__main__':
+    ap = argparse.ArgumentParser()
+    ap.add_argument("word", type=str, nargs=3,
+                    metavar=('A', 'B', 'C'),
+                    help="3 strings to use for LCS")
+
+    args = ap.parse_args()
+
+    A, B, C = args.word
+
+    # alphabet covers all three strings so lookups never hit a missing letter
+    alphabet = set(A) | set(B) | set(C)
+    NB = build_occurrence_table(B, alphabet)
+    NC = build_occurrence_table(C, alphabet)
+
+    print(f"{'Words:':<6} ({A}, {B}, {C})")
+    print(f"{'LCS:':<6} {threshold(A, NB, NC)}")
