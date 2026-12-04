@@ -111,4 +111,4 @@ if __name__ == '__main__':
 
     print(f"{'Words:':<10} ({A}, {B}, {C})")
     print(f"{'LCS:':<10} {result}")
-    print(f"{'Length:':<10} {len(result)} (threshold says {expected})")
+    print(f"{'Length:':<10} {len(result)} (threshold.py: {expected})")
