@@ -31,11 +31,17 @@ def benchmark(A: str, B: str, C: str):
 
     return results
 
-def benchmark_average(alphabet_size, lcs, trials, n, seed=None):
+def benchmark_average(alphabet_size, lcs, trials, n, seed=None, dp_max=None):
+    # DP gets very slow and memory hungry as n grows, so it can be skipped above a size limit
+    skip = {'DP'} if dp_max is not None and n > dp_max else set()
+    totals = {name: 0.0 for name in ALGORITHMS if name not in skip}
     totals = {name: 0.0 for name in ALGORITHMS}
 
-    for _ in range(trials):
-        A, B, C = gen.generate_strings(n, alphabet_size, lcs, seed)
+    for trial in range(trials):
+        # each trial now gets its own seed (base seed + trial num.), so that the trials
+        # differ from one another but a rerun with the same base seed gives the same strings
+        trial_seed = None if seed is None else seed + trial
+        A, B, C = gen.generate_strings(n, alphabet_size, lcs, trial_seed)
         results = benchmark(A, B, C)
 
         # add this trial's times to the running totals
@@ -47,7 +53,10 @@ def benchmark_average(alphabet_size, lcs, trials, n, seed=None):
     print("-" * 80)
 
     for name in ALGORITHMS:
-        print(f"{name:<12} {totals[name]/trials:>10.6f}")
+        if name in skip:
+            print(f"{name:<12} {'skipped':>10}")
+        else:
+            print(f"{name:<12} {totals[name]/trials:>10.6f}")
 
 if __name__ == '__main__':
     ap = argparse.ArgumentParser()
@@ -57,6 +66,7 @@ if __name__ == '__main__':
     ap.add_argument('-t', '--trials', type=int, default=3, help="How many sets to average")
     # ap.add_argument('--w', '--num_words', help="Number of words to generate")
     ap.add_argument('-s', '--seed', type=int, default=None, help="Provide seed for reproducible strings")
+    ap.add_argument('--dp-max', type=int, default=None, metavar="N", help="Skip the DP baseline when n is larger than N")
 
     args = ap.parse_args()
 
