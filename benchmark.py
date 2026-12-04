@@ -6,41 +6,48 @@ import argparse
 import generator as gen
 import baseline as b
 import threshold as t
+import threshold_dc as tdc
 
-def benchmark(A: str, B: str, C: str):
-    n = len(A) # assumption: len(A) == len(B) == len(C)
-
-    # baseline testing
-    base_start = time.process_time()
-    b.baseline(A, B, C)
-    base_end = time.process_time()
-
-    # threshold testing
-    thresh_start = time.process_time()
+def run_threshold(A: str, B: str, C: str):
+    # table building is included so the timing stays fair
     alphabet = set(A) | set(B) | set(C)
     NB = t.build_occurrence_table(B, alphabet)
     NC = t.build_occurrence_table(C, alphabet)
-    t.threshold(A, NB, NC)
-    thresh_end = time.process_time()
+    return t.threshold(A, NB, NC)
 
-    return {'n': n, 'dp': base_end-base_start, 'threshold': thresh_end-thresh_start}
+# name -> function, so adding another algorithm later is one line
+ALGORITHMS = {
+    'DP': b.baseline,
+    'Threshold': run_threshold,
+    'Thresh+D&C': tdc.lcs_string,
+}
+
+def benchmark(A: str, B: str, C: str):
+    results = {}
+    for name, func in ALGORITHMS.items():
+        start = time.process_time()
+        func(A, B, C)
+        results[name] = time.process_time() - start
+
+    return results
 
 def benchmark_average(alphabet_size, lcs, trials, n, seed=None):
-    dp_avg = 0.0
-    thresh_avg = 0.0
+    totals = {name: 0.0 for name in ALGORITHMS}
+
     for _ in range(trials):
         A, B, C = gen.generate_strings(n, alphabet_size, lcs, seed)
         results = benchmark(A, B, C)
 
-        dp_avg += results['dp']
-        thresh_avg += results['threshold']
+        # add this trial's times to the running totals
+        for name in ALGORITHMS:
+            totals[name] += results[name]
 
     print(f"{'String lengths':^40}")
     print(f"{'Algorithm':<10} {n:>5}")
     print("-" * 80)
 
-    print(f"{'DP':<10} {dp_avg/trials:>10.6f}")
-    print(f"{'Threshold':<10} {thresh_avg/trials:>10.6f}")
+    for name in ALGORITHMS:
+        print(f"{name:<12} {totals[name]/trials:>10.6f}")
 
 if __name__ == '__main__':
     ap = argparse.ArgumentParser()
