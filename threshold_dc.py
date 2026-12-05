@@ -100,6 +100,7 @@ if __name__ == '__main__':
                     metavar=('A', 'B', 'C'),
                     help="3 strings to use for LCS")
 
+
     args = ap.parse_args()
 
     A, B, C = args.word

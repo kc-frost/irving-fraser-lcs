@@ -7,6 +7,7 @@ import generator as gen
 import baseline as b
 import threshold as t
 import threshold_dc as tdc
+import traceback as tb
 
 def run_threshold(A: str, B: str, C: str):
     # table building is included so the timing stays fair
@@ -20,6 +21,7 @@ ALGORITHMS = {
     'DP': b.baseline,
     'Threshold': run_threshold,
     'Thresh+D&C': tdc.lcs_string,
+
 }
 
 def benchmark(A: str, B: str, C: str):
@@ -44,9 +46,12 @@ def benchmark_average(alphabet_size, lcs, trials, n, seed=None, dp_max=None):
         A, B, C = gen.generate_strings(n, alphabet_size, lcs, trial_seed)
         results = benchmark(A, B, C)
 
+
         # add this trial's times to the running totals
         for name in ALGORITHMS:
             totals[name] += results[name]
+        if (args.b):
+            tb.traceback(A,B,C)
 
     print(f"{'String lengths':^40}")
     print(f"{'Algorithm':<10} {n:>5}")
@@ -67,6 +72,7 @@ if __name__ == '__main__':
     # ap.add_argument('--w', '--num_words', help="Number of words to generate")
     ap.add_argument('-s', '--seed', type=int, default=None, help="Provide seed for reproducible strings")
     ap.add_argument('--dp-max', type=int, default=None, metavar="N", help="Skip the DP baseline when n is larger than N")
+    ap.add_argument('-b', default=False,help="Output performed operations for every set of strings for 3-dimensional LCS in terminal")
 
     args = ap.parse_args()
 
